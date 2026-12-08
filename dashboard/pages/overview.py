@@ -1,0 +1,56 @@
+from utils import load_data, load_model
+import streamlit as st
+import pandas as pd
+
+model = load_model()
+df_eda, df_osm, df_camera = load_data()
+
+# --- Prediction Section ---
+st.subheader("Predict Traffic")
+
+# Dropdown prevents empty strings, typos, and int-vs-str mismatches
+loc_series = (
+    df_camera.dropna(subset=["camera_id"])
+    .set_index("camera_id")["location_en"]
+    .replace("", pd.NA)  # treat blank strings as missing too
+)
+
+fallback_series = (
+    df_camera.dropna(subset=["camera_id"])
+    .set_index("camera_id")["location"]  # your backup column
+    .replace("", pd.NA)
+)
+
+loc_map = (
+    loc_series
+    .combine_first(fallback_series)
+    .fillna("Unknown location")
+    .to_dict()
+)
+
+camera_id = st.selectbox(
+    "Camera ID",
+    options=sorted(df_osm["camera_id"].unique()),
+    format_func=lambda d: f"{d} - {loc_map.get(d, 'Unknown location')}",
+)
+hour = st.number_input("Hour (6–21)", min_value=6, max_value=21, value=12, step=1)
+day_of_week = st.selectbox(
+    "Day of week",
+    options=[0, 1, 2, 3, 4, 5, 6],
+    format_func=lambda d: ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"][d],
+)
+
+input_df = df_osm[df_osm["camera_id"] == camera_id].copy()
+input_df = input_df.merge(
+    df_camera[["camera_id", "latitude", "longitude"]],
+    on="camera_id",
+    how="left",
+)
+input_df["hour"] = hour
+input_df["day_of_week"] = day_of_week
+
+if input_df.empty:
+    st.warning("No feature row found for this camera.")
+else:
+    pred = model.predict(input_df)
+    st.metric("Predicted avg_total", f"{pred[0]:.2f}")
