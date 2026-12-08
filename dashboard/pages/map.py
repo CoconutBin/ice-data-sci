@@ -12,7 +12,7 @@ date = st.date_input(
     "Select date",
     value=dt.date(2026, 8, 25),
     min_value=dt.date(2026, 8, 25),
-    max_value=dt.date(2027, 8, 31),
+    max_value=dt.date(2026, 8, 31),
     format="YYYY-MM-DD",
 )
 time = st.slider("Select time:", value=dt.time(12, 0))
