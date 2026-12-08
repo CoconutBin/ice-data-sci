@@ -1,3 +1,4 @@
 /data/raw/cctv_images.zip
 /archive
 /data/yolo/detection_data.csv
+/dashboard/__pycache__
