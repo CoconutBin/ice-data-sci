@@ -54,14 +54,14 @@ MODERATE_TRAFFIC_UPPER_BOUND = 20 # change this
 
 def avg_total_to_traffic_condition_text(n):
     if n <= LOW_TRAFFIC_UPPER_BOUND:
-        return "Low Traffic"
+        return {"text":"Low Traffic", "color":"normal", "arrow":"down"}
     elif n <= MODERATE_TRAFFIC_UPPER_BOUND:
-        return "Moderate Traffic"
-    return "High Traffic"
+        return {"text":"Moderate Traffic", "color":"yellow", "arrow":"off"}
+    return {"text":"High Traffic", "color":"inverse", "arrow":"up"}
 
 if input_df.empty:
     st.warning("No feature row found for this camera.")
 else:
     pred = model.predict(input_df)
     pred_traffic_condition_text = avg_total_to_traffic_condition_text(round(pred[0], 2))
-    st.metric("Predicted avg_total", f"{pred[0]:.2f}", pred_traffic_condition_text)
+    st.metric("Predicted avg_total", f"{pred[0]:.2f}", delta = pred_traffic_condition_text["text"], delta_color = pred_traffic_condition_text["color"], delta_arrow = pred_traffic_condition_text["arrow"])
