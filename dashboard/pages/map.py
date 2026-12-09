@@ -4,7 +4,7 @@ import datetime as dt
 import pandas as pd
 
 model = load_model()
-df_eda, df_osm, df_camera = load_data()
+df_eda, df_osm, df_camera, df_sunrise = load_data()
 df_count = load_counts()
 df_count["datetime"] = pd.to_datetime(df_count["datetime"])
 
@@ -15,7 +15,7 @@ date = st.date_input(
     max_value=dt.date(2026, 8, 31),
     format="YYYY-MM-DD",
 )
-time = st.slider("Select time:", value=dt.time(12, 0))
+time = st.slider("Select time:", value=dt.time(12, 0), min_value=dt.time(6, 0), max_value=dt.time(21, 0), step=dt.timedelta(minutes=10))
 
 # Compute each camera's historical average BEFORE filtering to one timestamp
 df_count["cam_mean"] = df_count.groupby("camera_id")["total_count"].transform("mean")

@@ -1,9 +1,9 @@
-from utils import load_data, load_model
+from utils import load_data, load_model, get_day_of_week
 import streamlit as st
 import pandas as pd
 
 model = load_model()
-df_eda, df_osm, df_camera = load_data()
+df_eda, df_osm, df_camera, df_sunrise = load_data()
 
 # --- Prediction Section ---
 st.subheader("Predict Traffic")
@@ -33,12 +33,16 @@ camera_id = st.selectbox(
     options=sorted(df_osm["camera_id"].unique()),
     format_func=lambda d: f"{d} - {loc_map.get(d, 'Unknown location')}",
 )
-hour = st.number_input("Hour (6–21)", min_value=6, max_value=21, value=12, step=1)
-day_of_week = st.selectbox(
-    "Day of week",
-    options=[0, 1, 2, 3, 4, 5, 6],
-    format_func=lambda d: ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"][d],
-)
+
+inline1, inline2 = st.columns(2)
+with inline1:
+    hour = st.number_input("Hour (6–21)", min_value=6, max_value=21, value=12, step=1)
+with inline2:
+    day_of_week = st.selectbox(
+        "Day of week",
+        options=[0, 1, 2, 3, 4, 5, 6],
+        format_func=lambda d: get_day_of_week(d),
+    )
 
 input_df = df_osm[df_osm["camera_id"] == camera_id].copy()
 input_df = input_df.merge(
@@ -64,8 +68,23 @@ if input_df.empty:
 else:
     pred = model.predict(input_df)
     pred_traffic_condition_text = avg_total_to_traffic_condition_text(round(pred[0], 2))
-    st.metric("Predicted avg_total", f"{pred[0]:.2f}", delta = pred_traffic_condition_text["text"], delta_color = pred_traffic_condition_text["color"], delta_arrow = pred_traffic_condition_text["arrow"])
+    st.metric("Predicted avg_total", f"{pred[0]:.2f}", delta = pred_traffic_condition_text["text"], delta_color = pred_traffic_condition_text["color"], delta_arrow = pred_traffic_condition_text["arrow"], border=True)
+st.markdown(f":green[0–{LOW_TRAFFIC_UPPER_BOUND} - Low Traffic]")
+st.markdown(f":yellow[{LOW_TRAFFIC_UPPER_BOUND + 0.01:.2f}–{MODERATE_TRAFFIC_UPPER_BOUND} - Moderate Traffic]")
+st.markdown(f":red[{MODERATE_TRAFFIC_UPPER_BOUND + 0.01:.2f}+ - High Traffic]")
 
-st.text("0-" + str(LOW_TRAFFIC_UPPER_BOUND) + " - Low Traffic")
-st.text(str(LOW_TRAFFIC_UPPER_BOUND + 0.01) + "-" + str(MODERATE_TRAFFIC_UPPER_BOUND) + " - Moderate Traffic")
-st.text(str(MODERATE_TRAFFIC_UPPER_BOUND + 0.01) + "+ - High Traffic")
+hours = list(range(6, 22))
+hourly_df = pd.concat([input_df] * len(hours), ignore_index=True)
+hourly_df["hour"] = hours
+predicted_values = model.predict(hourly_df)
+hour_pred = pd.DataFrame({
+    "hour": hours,
+    "avg_total": predicted_values,
+})
+st.line_chart(
+    data=hour_pred,
+    x="hour",
+    y="avg_total",
+    x_label=f"6 AM - 9 PM (Camera {camera_id}, {get_day_of_week(day_of_week)})",
+    y_label="Average Vehicles per hour (avg_total)"
+)

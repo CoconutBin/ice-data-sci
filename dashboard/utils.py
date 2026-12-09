@@ -21,9 +21,14 @@ def load_data():
 
     df_osm = pd.read_csv(f'{root_dir}/data/external/camera_osm_features.csv')
     df_camera = pd.read_csv(f'{root_dir}/data/raw/cctv_info.csv')
-    return df_eda, df_osm, df_camera
+    df_sunrise = pd.read_csv(f'{root_dir}/data/external/sunrise_sunset_geocode.csv', parse_dates=["date"])
+    return df_eda, df_osm, df_camera, df_sunrise
 
 @st.cache_data
 def load_counts():
     df_count = pd.read_csv(f'{root_dir}/data/yolo/vehicle_counts_per_image.csv', parse_dates=True)
     return df_count
+
+@st.cache_data
+def get_day_of_week(int):
+    return ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"][int]
