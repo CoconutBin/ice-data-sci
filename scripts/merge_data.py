@@ -63,10 +63,21 @@ def add_osm(df):
 
 
 def add_sun(df):
-    """Sunrise/sunset times, one row per camera per day."""
-    sun = pd.read_csv(EXT / "sunrise_sunset.csv", index_col=0)
+    sun = pd.read_csv(EXT / "sunrise_sunset_geocode.csv", index_col=0)
+
+    location = sun[["camera_id", "latitude", "longitude", "district", "subdistrict"]]
+    location = location.drop_duplicates(subset="camera_id")
+
+    df = df.drop(columns=["latitude", "longitude"])
+    df = df.merge(location, on="camera_id", how="left")
+
     df["date"] = df["hour"].dt.strftime("%Y-%m-%d")
-    df = df.merge(sun, on=["camera_id", "date"], how="left")
+    df = df.merge(
+        sun[["camera_id", "date", "sunrise_dt", "sunset_dt", "dawn_dt", "dusk_dt"]],
+        on=["camera_id", "date"],
+        how="left"
+    )
+
     return df.drop(columns="date")
 
 
