@@ -52,6 +52,12 @@ input_df = input_df.merge(
 )
 input_df["hour"] = hour
 input_df["day_of_week"] = day_of_week
+input_df["district"] = df_sunrise[df_sunrise["camera_id"] == camera_id]["district"].values[0]
+input_df["subdistrict"] = df_sunrise[df_sunrise["camera_id"] == camera_id]["subdistrict"].values[0]
+input_df['sunrise_dt'] = df_sunrise[df_sunrise["camera_id"] == camera_id]["sunrise_dt"].values[0]
+input_df['sunset_dt'] = df_sunrise[df_sunrise["camera_id"] == camera_id]["sunset_dt"].values[0]
+input_df['dawn_dt'] = df_sunrise[df_sunrise["camera_id"] == camera_id]["dawn_dt"].values[0]
+input_df['dusk_dt'] = df_sunrise[df_sunrise["camera_id"] == camera_id]["dusk_dt"].values[0]
 
 LOW_TRAFFIC_UPPER_BOUND = 7.70 # 33rd percentile of dataset
 MODERATE_TRAFFIC_UPPER_BOUND = 13.50 # 67th percentile of dataset

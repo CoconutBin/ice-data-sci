@@ -3,7 +3,7 @@ import streamlit as st
 import pandas as pd
 
 model = load_model()
-df_eda, df_osm, df_camera = load_data()
+df_eda, df_osm, df_camera, df_sunrise = load_data()
 
 # --- EDA Section ---
 target = st.selectbox("Type of vehicle to analyze", ["Total", "Cars", "Heavy Vehicles", "Motorcycles"])
