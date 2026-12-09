@@ -1,4 +1,4 @@
-from utils import load_data, load_model, get_day_of_week
+from utils import load_data, load_model, get_day_of_week, build_model_input
 import streamlit as st
 import pandas as pd
 
@@ -44,20 +44,7 @@ with inline2:
         format_func=lambda d: get_day_of_week(d),
     )
 
-input_df = df_osm[df_osm["camera_id"] == camera_id].copy()
-input_df = input_df.merge(
-    df_camera[["camera_id", "latitude", "longitude"]],
-    on="camera_id",
-    how="left",
-)
-input_df["hour"] = hour
-input_df["day_of_week"] = day_of_week
-input_df["district"] = df_sunrise[df_sunrise["camera_id"] == camera_id]["district"].values[0]
-input_df["subdistrict"] = df_sunrise[df_sunrise["camera_id"] == camera_id]["subdistrict"].values[0]
-input_df['sunrise_dt'] = df_sunrise[df_sunrise["camera_id"] == camera_id]["sunrise_dt"].values[0]
-input_df['sunset_dt'] = df_sunrise[df_sunrise["camera_id"] == camera_id]["sunset_dt"].values[0]
-input_df['dawn_dt'] = df_sunrise[df_sunrise["camera_id"] == camera_id]["dawn_dt"].values[0]
-input_df['dusk_dt'] = df_sunrise[df_sunrise["camera_id"] == camera_id]["dusk_dt"].values[0]
+input_df = build_model_input(camera_id, [hour], day_of_week)
 
 LOW_TRAFFIC_UPPER_BOUND = 7.70 # 33rd percentile of dataset
 MODERATE_TRAFFIC_UPPER_BOUND = 13.50 # 67th percentile of dataset
@@ -71,6 +58,7 @@ def avg_total_to_traffic_condition_text(n):
 
 if input_df.empty:
     st.warning("No feature row found for this camera.")
+    st.stop()
 else:
     pred = model.predict(input_df)
     pred_traffic_condition_text = avg_total_to_traffic_condition_text(round(pred[0], 2))
@@ -80,8 +68,7 @@ st.markdown(f":yellow[{LOW_TRAFFIC_UPPER_BOUND + 0.01:.2f}–{MODERATE_TRAFFIC_U
 st.markdown(f":red[{MODERATE_TRAFFIC_UPPER_BOUND + 0.01:.2f}+ - High Traffic]")
 
 hours = list(range(6, 22))
-hourly_df = pd.concat([input_df] * len(hours), ignore_index=True)
-hourly_df["hour"] = hours
+hourly_df = build_model_input(camera_id, hours, day_of_week)
 predicted_values = model.predict(hourly_df)
 hour_pred = pd.DataFrame({
     "hour": hours,
