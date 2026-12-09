@@ -6,7 +6,7 @@ model = load_model()
 df_eda, df_osm, df_camera = load_data()
 
 # --- EDA Section ---
-target = st.selectbox("Type of vehicle to analyze", ["total", "cars", "heavy vehicles", "motorcycles"])
+target = st.selectbox("Type of vehicle to analyze", ["Total", "Cars", "Heavy Vehicles", "Motorcycles"])
 targets = {
     "total": "avg_total", 
     "cars": "avg_car",
