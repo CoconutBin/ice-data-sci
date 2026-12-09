@@ -6,7 +6,6 @@ model = load_model()
 df_eda, df_osm, df_camera = load_data()
 
 # --- EDA Section ---
-print(df_eda.iloc[0])
 target = st.selectbox("Type of vehicle to analyze", ["total", "cars", "heavy vehicles", "motorcycles"])
 targets = {
     "total": "avg_total", 
@@ -25,6 +24,6 @@ corr_df = (
 )
 st.bar_chart(corr_df, x="column", y="pearson", horizontal=True, sort="-pearson")
 
-feature_cols = df_eda.drop(columns=[target]).columns
+feature_cols = df_eda.drop(columns=list(targets.values()), errors="ignore").columns
 shown_column = st.selectbox("Pick a column to inspect correlation", feature_cols)
 st.scatter_chart(df_eda, x=shown_column, y=target)
