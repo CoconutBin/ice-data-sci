@@ -49,8 +49,19 @@ input_df = input_df.merge(
 input_df["hour"] = hour
 input_df["day_of_week"] = day_of_week
 
+LOW_TRAFFIC_UPPER_BOUND = 10 # change this
+MODERATE_TRAFFIC_UPPER_BOUND = 20 # change this
+
+def avg_total_to_traffic_condition_text(n):
+    if n <= LOW_TRAFFIC_UPPER_BOUND:
+        return "Low Traffic"
+    elif n <= MODERATE_TRAFFIC_UPPER_BOUND:
+        return "Moderate Traffic"
+    return "High Traffic"
+
 if input_df.empty:
     st.warning("No feature row found for this camera.")
 else:
     pred = model.predict(input_df)
-    st.metric("Predicted avg_total", f"{pred[0]:.2f}")
+    pred_traffic_condition_text = avg_total_to_traffic_condition_text(round(pred[0], 2))
+    st.metric("Predicted avg_total", f"{pred[0]:.2f}", pred_traffic_condition_text)
