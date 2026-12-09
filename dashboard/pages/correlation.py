@@ -6,6 +6,7 @@ model = load_model()
 df_eda, df_osm, df_camera = load_data()
 
 # --- EDA Section ---
+print(df_eda.iloc[0])
 target = st.selectbox("Type of vehicle to analyze", ["total", "cars", "heavy vehicles", "motorcycles"])
 targets = {
     "total": "avg_total", 
@@ -16,7 +17,7 @@ targets = {
 target = targets[target]
 
 corr_df = (
-    df_eda.drop(columns=[targets.keys()], errors="ignore")
+    df_eda.drop(columns=list(targets.values()), errors="ignore")
     .corrwith(df_eda[target], method="pearson", numeric_only=True)
     .rename("pearson")
     .rename_axis("column")
