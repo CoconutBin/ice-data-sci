@@ -2,3 +2,4 @@
 /archive
 /data/yolo/detection_data.csv
 __pycache__/
+/.vscode
