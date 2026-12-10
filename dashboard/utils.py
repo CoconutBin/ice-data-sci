@@ -1,8 +1,22 @@
+import html
 import streamlit as st
 import pandas as pd
 import pickle
 
 root_dir = "."
+
+
+def render_page_header(title: str, subtitle: str) -> None:
+    st.markdown(
+        f"""
+        <div>
+            <h1>{html.escape(title)}</h1>
+            <p>{html.escape(subtitle)}</p>
+        </div>
+        """,
+        unsafe_allow_html=True,
+    )
+
 
 STATIC_COLS = ["road_rank", "lanes", "maxspeed", "oneway", "is_bridge", "n_ways_near", "n_ways_wide", "n_signals"]
 SUN_COLS = ["sunrise_dt", "sunset_dt", "dawn_dt", "dusk_dt"]
